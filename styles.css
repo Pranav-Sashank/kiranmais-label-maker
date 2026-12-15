@@ -1,0 +1,583 @@
+:root {
+  --brand: #b5125b;
+  --brand-dark: #8e0e47;
+  --brand-soft: #fdf2f7;
+  --bg: #f3f4f6;
+  --panel-bg: #ffffff;
+  --text: #18181b;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --ring: rgba(181, 18, 91, 0.22);
+  --to-font-size: 14pt;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100%;
+}
+
+/* App Shell */
+.app-shell {
+  display: grid;
+  grid-template-columns: 410px 1fr;
+  min-height: 100vh;
+}
+
+/* Left Control Panel */
+.controls-panel {
+  background: var(--panel-bg);
+  border-right: 1px solid var(--border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.panel-header h1 {
+  margin: 6px 0 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Input Cards */
+.address-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fafafa;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.input-card:focus-within {
+  border-color: var(--brand);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.input-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.slot-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slot-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-mini {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.btn-mini:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.address-textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  resize: vertical;
+  min-height: 108px;
+  background: #fff;
+  color: var(--text);
+  outline: none;
+}
+
+.address-textarea:focus {
+  border-color: var(--brand);
+}
+
+.input-hint {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.input-hint.flash {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* Options Card */
+.options-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fff;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.option-row select {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-family: inherit;
+  background: #fff;
+}
+
+/* Buttons */
+.panel-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.btn-primary {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.btn-ghost {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--muted);
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: #d1d5db;
+  background: #f9fafb;
+}
+
+/* Preview Workspace */
+.preview-workspace {
+  padding: 20px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.preview-toolbar {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.preview-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  background: #e5e7eb;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.preview-tip {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sheet-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Exact A4 Printable Sheet */
+.a4-sheet {
+  width: 210mm;
+  height: 297mm;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  padding: 14mm 20mm 12mm;
+  position: relative;
+  color: #111111;
+  font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+}
+
+.label-half {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+
+.label-half[data-label='2'] {
+  margin-top: 6mm;
+}
+
+.to-block {
+  min-height: 54mm;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2mm 3mm;
+  margin: -2mm -3mm 0;
+  transition: background 0.15s ease;
+}
+
+.to-block:hover {
+  background: rgba(181, 18, 91, 0.035);
+}
+
+.to-heading {
+  font-size: 16pt;
+  font-weight: 400;
+  color: #1f2937;
+  margin-bottom: 3mm;
+}
+
+.to-address-output {
+  font-size: var(--to-font-size);
+  line-height: 1.42;
+  color: #111111;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding-left: 2mm;
+  max-width: 155mm;
+}
+
+.to-address-output:empty::before {
+  content: attr(data-placeholder);
+  color: #cbd5e1;
+  font-style: italic;
+  font-size: 12pt;
+}
+
+/* FROM + Logo Section */
+.from-block {
+  margin-top: 3mm;
+  flex-shrink: 0;
+}
+
+.from-heading {
+  font-size: 15pt;
+  font-weight: 400;
+  color: #1f2937;
+  margin-bottom: 2.5mm;
+}
+
+.from-logo-container {
+  display: inline-block;
+}
+
+.custom-logo-img {
+  max-width: 92mm;
+  max-height: 44mm;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Built-in Kiranmai's LABEL Card */
+.kiranmai-card {
+  width: 88mm;
+  background: #ffffff;
+  padding: 1.5mm 1mm 1mm;
+  user-select: none;
+}
+
+.kiranmai-card-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2mm;
+}
+
+.kiranmai-text-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.kiranmai-call {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.5mm;
+  padding-left: 1mm;
+}
+
+.kiranmai-script {
+  font-family: 'Kaushan Script', 'Brush Script MT', 'Segoe Script', cursive;
+  font-size: 22pt;
+  line-height: 1.05;
+  color: #111111;
+  padding-left: 3mm;
+  margin-bottom: 0.5mm;
+}
+
+.kiranmai-subrow {
+  display: flex;
+  align-items: baseline;
+  gap: 1mm;
+  padding-left: 2.5mm;
+  white-space: nowrap;
+}
+
+.kiranmai-label-word {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15.5pt;
+  font-weight: 700;
+  color: #b5125b;
+  letter-spacing: 0.04em;
+}
+
+.kiranmai-studio {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7.2pt;
+  font-style: italic;
+  color: #1f2937;
+}
+
+.kiranmai-silhouette {
+  width: 24mm;
+  height: 29mm;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.kiranmai-silhouette svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kiranmai-divider-thick {
+  height: 1.4mm;
+  background: #b5125b;
+  margin-top: -0.5mm;
+}
+
+.kiranmai-divider-thin {
+  height: 0.4mm;
+  background: #b5125b;
+  margin-top: 0.6mm;
+}
+
+.kiranmai-address {
+  margin-top: 1.4mm;
+  text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 6.9pt;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #111111;
+}
+
+/* Cut Line */
+.cut-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px dashed #cbd5e1;
+  margin: 6mm 0 0;
+  height: 0;
+  position: relative;
+}
+
+.cut-guide span {
+  background: #fff;
+  padding: 0 8px;
+  font-size: 8pt;
+  color: #94a3b8;
+}
+
+/* Responsive Layout for Narrow Screens */
+@media (max-width: 1120px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .controls-panel {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Print / Export PDF Styles */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell,
+  .preview-workspace,
+  .sheet-stage {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    overflow: visible !important;
+  }
+
+  .a4-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  .to-block:hover {
+    background: transparent !important;
+  }
+
+  .to-address-output:empty::before {
+    content: "" !important;
+  }
+}
