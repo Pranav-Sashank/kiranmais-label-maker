@@ -3,6 +3,7 @@
     addr1: 'kiranmai_label_addr1',
     addr2: 'kiranmai_label_addr2',
     fontSize: 'kiranmai_label_font_size',
+    paperSize: 'kiranmai_label_paper_size',
   };
 
   const FONT_SIZES = {
@@ -26,14 +27,22 @@
     2: document.getElementById('hint-2'),
   };
 
+  const paperSizeSelect = document.getElementById('paper-size-select');
   const fontSizeSelect = document.getElementById('font-size-select');
+  const downloadPdfBtn = document.getElementById('download-pdf-btn');
   const printBtn = document.getElementById('print-btn');
   const clearAllBtn = document.getElementById('clear-all-btn');
   const copy1To2Btn = document.getElementById('copy-1-to-2');
-  const logoTemplate = document.getElementById('builtin-logo-template');
-  const logoSlots = document.querySelectorAll('.from-logo-container');
   const a4Sheet = document.getElementById('a4-sheet');
   const sheetStage = document.querySelector('.sheet-stage');
+  const previewBadge = document.getElementById('preview-badge');
+  const printPageStyle = document.getElementById('print-page-style');
+  const labelHalves = {
+    1: document.querySelector('.label-half[data-label="1"]'),
+    2: document.querySelector('.label-half[data-label="2"]'),
+  };
+
+  let currentPaperSize = 'a4';
 
   /**
    * Normalize pasted address text:
@@ -55,10 +64,11 @@
   }
 
   /**
-   * Keeps both labels on a single A4 page if very long addresses are pasted,
-   * without clipping or pushing the second "To," out of order.
+   * Keeps labels fitting cleanly inside the active paper format:
+   * - A4 mode: fits both labels on a single 210mm x 297mm page.
+   * - 4x6 mode: fits each active label inside its own 4in x 6in card.
    */
-  function fitSheetToA4() {
+  function fitSheetToPage() {
     [1, 2].forEach((slot) => {
       outputs[slot].style.fontSize = '';
       outputs[slot].style.lineHeight = '';
@@ -67,8 +77,26 @@
     const basePt = parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue('--to-font-size') || '14'
     );
-    let currentPt = basePt;
 
+    if (currentPaperSize === '4x6') {
+      [1, 2].forEach((slot) => {
+        const outputEl = outputs[slot];
+        const half = labelHalves[slot];
+        if (!outputEl.textContent || half.classList.contains('is-hidden-4x6')) {
+          return;
+        }
+        let currentPt = basePt;
+
+        while (half.scrollHeight > half.clientHeight + 1 && currentPt > 8) {
+          currentPt -= 0.5;
+          outputEl.style.fontSize = `${currentPt}pt`;
+          outputEl.style.lineHeight = '1.24';
+        }
+      });
+      return;
+    }
+
+    let currentPt = basePt;
     while (a4Sheet.scrollHeight > a4Sheet.clientHeight + 2 && currentPt > 8.5) {
       currentPt -= 0.5;
       [1, 2].forEach((slot) => {
@@ -80,6 +108,21 @@
     }
   }
 
+  function defaultHintText(slot) {
+    if (inputs[slot].value.trim()) {
+      return `${normalizeAddress(inputs[slot].value).split('\n').length} line(s) on label`;
+    }
+    if (currentPaperSize === '4x6' && slot === 2) {
+      return 'Optional in 4×6 mode — leave blank for 1 label';
+    }
+    return 'Ready for paste';
+  }
+
+  function update4x6SecondCardVisibility() {
+    const hideSecond = currentPaperSize === '4x6' && !inputs[2].value.trim();
+    labelHalves[2].classList.toggle('is-hidden-4x6', hideSecond);
+  }
+
   function flashHint(slot, message) {
     const hint = hints[slot];
     if (!hint) return;
@@ -88,9 +131,7 @@
     clearTimeout(hint._timer);
     hint._timer = setTimeout(() => {
       hint.classList.remove('flash');
-      hint.textContent = inputs[slot].value.trim()
-        ? `${inputs[slot].value.split('\n').length} line(s) on sheet`
-        : 'Ready for paste';
+      hint.textContent = defaultHintText(slot);
     }, 1800);
   }
 
@@ -98,16 +139,15 @@
     const raw = inputs[slot].value;
     const cleaned = normalizeAddress(raw);
     outputs[slot].textContent = cleaned;
-    fitSheetToA4();
+    update4x6SecondCardVisibility();
+    fitSheetToPage();
 
     if (save) {
       localStorage.setItem(STORAGE_KEYS[`addr${slot}`], raw);
     }
 
     if (!hints[slot].classList.contains('flash')) {
-      hints[slot].textContent = cleaned
-        ? `${cleaned.split('\n').length} line(s) on sheet`
-        : 'Ready for paste';
+      hints[slot].textContent = defaultHintText(slot);
     }
   }
 
@@ -120,25 +160,36 @@
     }
   }
 
-  function renderLogos() {
-    logoSlots.forEach((slotEl, idx) => {
-      slotEl.innerHTML = '';
-      const clone = logoTemplate.content.cloneNode(true);
-      const grad = clone.querySelector('#gownGrad');
-      const dress = clone.querySelector('[fill="url(#gownGrad)"]');
-      if (grad && dress) {
-        const uniqueId = `gownGrad-${idx + 1}`;
-        grad.id = uniqueId;
-        dress.setAttribute('fill', `url(#${uniqueId})`);
-      }
-      slotEl.appendChild(clone);
-    });
-  }
-
   function applyFontSize(sizeKey) {
     const pt = FONT_SIZES[sizeKey] || FONT_SIZES.normal;
     document.documentElement.style.setProperty('--to-font-size', pt);
-    fitSheetToA4();
+    fitSheetToPage();
+  }
+
+  function applyPaperSize(mode) {
+    currentPaperSize = mode === '4x6' ? '4x6' : 'a4';
+    const is4x6 = currentPaperSize === '4x6';
+
+    a4Sheet.classList.toggle('mode-4x6', is4x6);
+    previewBadge.textContent = is4x6
+      ? 'Live 4" × 6" Package Label Preview'
+      : 'Live A4 Sheet Preview';
+    downloadPdfBtn.textContent = is4x6
+      ? 'Download 4" × 6" PDF'
+      : 'Download A4 PDF';
+    printPageStyle.textContent = is4x6
+      ? '@page { size: 4in 6in; margin: 0; }'
+      : '@page { size: A4 portrait; margin: 0; }';
+
+    update4x6SecondCardVisibility();
+    fitSheetToPage();
+    updatePreviewScale();
+
+    [1, 2].forEach((slot) => {
+      if (!hints[slot].classList.contains('flash')) {
+        hints[slot].textContent = defaultHintText(slot);
+      }
+    });
   }
 
   /**
@@ -255,19 +306,194 @@
   });
 
   // Options
+  paperSizeSelect.addEventListener('change', () => {
+    applyPaperSize(paperSizeSelect.value);
+    localStorage.setItem(STORAGE_KEYS.paperSize, paperSizeSelect.value);
+  });
+
   fontSizeSelect.addEventListener('change', () => {
     applyFontSize(fontSizeSelect.value);
     localStorage.setItem(STORAGE_KEYS.fontSize, fontSizeSelect.value);
   });
 
-  // Print / Save PDF
+  /**
+   * Reads the rendered logo.png into a PNG data URL for PDF embedding.
+   */
+  function getLogoDataUrl() {
+    const img = document.querySelector('.from-logo-img');
+    if (!img || !img.complete || !img.naturalWidth) return null;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.drawImage(img, 0, 0);
+    return {
+      dataUrl: canvas.toDataURL('image/png'),
+      aspect: img.naturalHeight / img.naturalWidth,
+    };
+  }
+
+  function getSelectedFontPt(slot) {
+    const inlineSize = parseFloat(outputs[slot].style.fontSize);
+    if (!Number.isNaN(inlineSize)) return inlineSize;
+    return parseFloat(FONT_SIZES[fontSizeSelect.value] || FONT_SIZES.normal);
+  }
+
+  function build4x6Pdf(logoInfo) {
+    const doc = new window.jspdf.jsPDF({
+      orientation: 'portrait',
+      unit: 'in',
+      format: [4, 6],
+    });
+
+    const activeSlots = inputs[2].value.trim() ? [1, 2] : [1];
+    const marginX = 0.36;
+    const logoW = 82 / 25.4;
+    const logoH = logoW * logoInfo.aspect;
+    const bottomPad = 0.28;
+    const maxLogoY = 6 - bottomPad - logoH;
+    const maxFromY = maxLogoY - 0.14;
+
+    activeSlots.forEach((slot, index) => {
+      if (index > 0) {
+        doc.addPage([4, 6], 'portrait');
+      }
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(14);
+      doc.text('To,', marginX, 0.56);
+
+      const text = normalizeAddress(inputs[slot].value);
+      let addrEndY = 0.84;
+      if (text) {
+        let pt = getSelectedFontPt(slot);
+        let wrapped = [];
+        let lineH = 0;
+
+        // Ensure text fits comfortably above FROM: inside the 4x6 page
+        while (pt >= 8) {
+          doc.setFontSize(pt);
+          lineH = (pt * 1.35) / 72;
+          wrapped = doc.splitTextToSize(text, 3.22);
+          if (0.84 + wrapped.length * lineH <= maxFromY - 0.26 || pt <= 8) {
+            break;
+          }
+          pt -= 0.5;
+        }
+
+        doc.text(wrapped, marginX + 0.06, 0.84, { lineHeightFactor: 1.35 });
+        addrEndY = 0.84 + wrapped.length * lineH;
+      }
+
+      const fromY = Math.min(maxFromY, Math.max(1.38, addrEndY + 0.24));
+      const logoY = fromY + 0.14;
+
+      doc.setFontSize(13);
+      doc.text('FROM:', marginX, fromY);
+      doc.addImage(logoInfo.dataUrl, 'PNG', marginX, logoY, logoW, logoH);
+    });
+
+    doc.save('kiranmais-label-4x6.pdf');
+  }
+
+  function buildA4Pdf(logoInfo) {
+    const doc = new window.jspdf.jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    });
+
+    const marginX = 20;
+    const logoW = 88;
+    const logoH = logoW * logoInfo.aspect;
+
+    function drawA4Label(slot, topY) {
+      doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(16);
+      doc.text('To,', marginX, topY + 6);
+
+      const text = normalizeAddress(inputs[slot].value);
+      let addrEndY = topY + 15;
+      if (text) {
+        const pt = getSelectedFontPt(slot);
+        doc.setFontSize(pt);
+        const lineH = pt * 0.352778 * 1.35;
+        const wrapped = doc.splitTextToSize(text, 155);
+        doc.text(wrapped, marginX + 2, topY + 15, { lineHeightFactor: 1.35 });
+        addrEndY = topY + 15 + wrapped.length * lineH;
+      }
+
+      const toBlockBottom = Math.max(topY + 32, addrEndY + 4);
+      const fromY = toBlockBottom + 5;
+      const logoY = fromY + 3.5;
+
+      doc.setFontSize(15);
+      doc.text('FROM:', marginX, fromY);
+      doc.addImage(logoInfo.dataUrl, 'PNG', marginX, logoY, logoW, logoH);
+
+      return logoY + logoH;
+    }
+
+    const card1Bottom = drawA4Label(1, 14);
+    const cutY = card1Bottom + 6;
+
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.3);
+    if (typeof doc.setLineDashPattern === 'function') {
+      doc.setLineDashPattern([2, 2], 0);
+    }
+    doc.line(marginX, cutY, 190, cutY);
+    if (typeof doc.setLineDashPattern === 'function') {
+      doc.setLineDashPattern([], 0);
+    }
+
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.setFillColor(255, 255, 255);
+    doc.rect(96, cutY - 2, 18, 4, 'F');
+    doc.text('Cut here', 105, cutY + 1, { align: 'center' });
+
+    drawA4Label(2, cutY + 6);
+    doc.save('kiranmais-labels-a4.pdf');
+  }
+
+  function downloadPdf() {
+    try {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('jsPDF unavailable');
+      }
+      const logoInfo = getLogoDataUrl();
+      if (!logoInfo) {
+        throw new Error('Logo image not ready');
+      }
+
+      if (currentPaperSize === '4x6') {
+        build4x6Pdf(logoInfo);
+      } else {
+        buildA4Pdf(logoInfo);
+      }
+    } catch {
+      window.print();
+    }
+  }
+
+  // Download direct PDF / Print dialog
+  downloadPdfBtn.addEventListener('click', downloadPdf);
+
   printBtn.addEventListener('click', () => {
     window.print();
   });
 
   // Restore saved state on load
   function init() {
-    renderLogos();
+    const savedPaperSize = localStorage.getItem(STORAGE_KEYS.paperSize) || 'a4';
+    paperSizeSelect.value = savedPaperSize;
+    applyPaperSize(savedPaperSize);
 
     const savedFontSize = localStorage.getItem(STORAGE_KEYS.fontSize) || 'normal';
     fontSizeSelect.value = savedFontSize;

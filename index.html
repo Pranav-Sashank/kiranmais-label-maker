@@ -7,10 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kaushan+Script&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <style id="print-page-style">@page { size: A4 portrait; margin: 0; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -84,6 +85,14 @@
       <!-- Display Options -->
       <section class="options-card">
         <div class="option-row">
+          <label for="paper-size-select">Label Size</label>
+          <select id="paper-size-select">
+            <option value="a4" selected>A4 Sheet (2 Labels)</option>
+            <option value="4x6">4" × 6" Package Label</option>
+          </select>
+        </div>
+
+        <div class="option-row">
           <label for="font-size-select">Address Text Size</label>
           <select id="font-size-select">
             <option value="small">Compact (12pt)</option>
@@ -95,8 +104,11 @@
 
       <!-- Action Buttons -->
       <footer class="panel-footer">
-        <button type="button" class="btn-primary" id="print-btn">
-          Print / Save as PDF
+        <button type="button" class="btn-primary" id="download-pdf-btn">
+          Download A4 PDF
+        </button>
+        <button type="button" class="btn-secondary-full" id="print-btn">
+          Print (Browser Dialog)
         </button>
         <button type="button" class="btn-ghost" id="clear-all-btn">
           Clear Both
@@ -107,7 +119,7 @@
     <!-- Right Preview Area / Printable A4 Page -->
     <main class="preview-workspace">
       <div class="preview-toolbar no-print">
-        <span class="preview-badge">Live A4 Sheet Preview</span>
+        <span class="preview-badge" id="preview-badge">Live A4 Sheet Preview</span>
         <span class="preview-tip">Tip: Click either "To," space on the page to jump to its input box.</span>
       </div>
 
@@ -122,7 +134,9 @@
 
             <div class="from-block">
               <div class="from-heading">FROM:</div>
-              <div class="from-logo-container" data-logo-slot="1"></div>
+              <div class="from-logo-container" data-logo-slot="1">
+                <img src="logo.png" alt="Kiranmai's LABEL" class="from-logo-img" />
+              </div>
             </div>
           </section>
 
@@ -140,7 +154,9 @@
 
             <div class="from-block">
               <div class="from-heading">FROM:</div>
-              <div class="from-logo-container" data-logo-slot="2"></div>
+              <div class="from-logo-container" data-logo-slot="2">
+                <img src="logo.png" alt="Kiranmai's LABEL" class="from-logo-img" />
+              </div>
             </div>
           </section>
         </article>
@@ -148,75 +164,7 @@
     </main>
   </div>
 
-  <!-- Template for Built-in Kiranmai's LABEL Card -->
-  <template id="builtin-logo-template">
-    <div class="kiranmai-card">
-      <div class="kiranmai-card-top">
-        <div class="kiranmai-text-col">
-          <div class="kiranmai-call">Call:9030912003</div>
-          <div class="kiranmai-script">Kiranmai's</div>
-          <div class="kiranmai-subrow">
-            <span class="kiranmai-label-word">LABEL</span>
-            <span class="kiranmai-studio">......the designer studio</span>
-          </div>
-        </div>
-        <div class="kiranmai-silhouette" aria-hidden="true">
-          <!-- Fashion Gown Silhouette SVG -->
-          <svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="gownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#2b1224" />
-                <stop offset="28%" stop-color="#8e0e51" />
-                <stop offset="68%" stop-color="#c8166b" />
-                <stop offset="100%" stop-color="#e01d7a" />
-              </linearGradient>
-            </defs>
-            <!-- Head, bun & neck -->
-            <path
-              d="M66 13c5-3 12-1 14 5 2 4 0 8-2 11 4 1 6 5 5 9-1 4-4 6-6 7-1 3 0 6 2 8-4 2-9 2-13 0-1-3-1-6-1-9-3-1-6-4-7-8-1-5 1-10 4-14 0-4 1-7 4-9z"
-              fill="#22181c"
-            />
-            <!-- Bun -->
-            <circle cx="82" cy="19" r="5.5" fill="#22181c" />
-            <!-- Face profile hint & chin -->
-            <path
-              d="M60 22c-3 2-4 5-2 7 1 1 2 2 1 4 0 2 2 3 4 3 1 2 1 5 0 8l7 2c1-4 1-8 0-12-1-6-4-11-10-12z"
-              fill="#22181c"
-            />
-            <!-- Left raised arm on hip -->
-            <path
-              d="M60 47c-7 4-13 11-15 18-1 4 2 8 7 11l6 3-2-5c-3-2-4-4-3-7 1-4 5-8 10-11z"
-              fill="#22181c"
-            />
-            <!-- Right arm -->
-            <path
-              d="M78 48c7 5 11 13 12 22 0 3-2 6-5 8l-2-4c2-2 2-4 1-7-1-5-4-10-8-13z"
-              fill="#22181c"
-            />
-            <!-- Dress / Evening Gown -->
-            <path
-              d="M62 45c5-2 12-2 16 1 2 5 1 11-2 17-2 5-3 9-2 14 4 12 14 26 24 41 6 9 12 16 18 22-8 2-19 2-31 0-11-2-20-6-29-12-9 4-19 6-30 5-7 0-14-2-19-4 9-6 17-15 24-26 9-14 17-28 21-38 3-7 5-13 10-20z"
-              fill="url(#gownGrad)"
-            />
-            <!-- Dress subtle highlights/folds -->
-            <path
-              d="M66 64c-4 15-13 33-24 49 7 3 15 5 24 6-3-16-2-35 0-55z"
-              fill="rgba(255,255,255,0.09)"
-            />
-          </svg>
-        </div>
-      </div>
-
-      <div class="kiranmai-divider-thick"></div>
-      <div class="kiranmai-divider-thin"></div>
-
-      <div class="kiranmai-address">
-        12-4-70/23, Opp Road Masterchef Restaturant,<br />
-        Near Varun Motors , Anakapalli-531001
-      </div>
-    </div>
-  </template>
-
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
